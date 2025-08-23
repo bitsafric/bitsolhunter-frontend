@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SolHunter - Payment Verification</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #7b73f7;
+            --primary-dark: #4a54e1;
+            --secondary: #0f123b;
+            --accent: #4ade80;
+            --usdt-color: #26a17b;
+            --usdc-color: #2775ca;
+            --sol-color: #9945FF;
+            --warning: #ff9500;
+            --error: #ff4757;
+            --text: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.7);
+            --card-bg: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--secondary) 0%, #1a237e 100%);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo i {
+            font-size: 48px;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .logo h1 {
+            font-size: 32px;
+            font-weight: 700;
+            background: linear-gradient(to right, #fff 0%, var(--primary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .verification-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 40px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .verification-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .verification-header h2 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .verification-header p {
+            color: var(--text-secondary);
+        }
+
+        .verification-steps {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .verification-steps::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: rgba(255, 255, 255, 0.2);
+            z-index: 1;
+        }
+
+        .step {
+            text-align: center;
+            position: relative;
+            z-index: 2;
+            width: 120px;
+        }
+
+        .step-number {
+            background: rgba(255, 255, 255, 0.2);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            margin: 0 auto 10px;
+        }
+
+        .step.active .step-number {
+            background: var(--primary);
+            color: white;
+        }
+
+        .step.completed .step-number {
+            background: var(--accent);
+            color: white;
+        }
+
+        .step p {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .step.active p {
+            color: var(--text);
+        }
+
+        .verification-form {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(0, 0, 0, 0.3);
+            color: var(--text);
+            font-size: 16px;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .verification-result {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+            display: none;
+        }
+
+        .verification-result.success {
+            border-left: 4px solid var(--accent);
+            display: block;
+        }
+
+        .verification-result.error {
+            border-left: 4px solid var(--error);
+            display: block;
+        }
+
+        .result-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .result-header i {
+            font-size: 24px;
+            margin-right: 10px;
+        }
+
+        .success .result-header i {
+            color: var(--accent);
+        }
+
+        .error .result-header i {
+            color: var(--error);
+        }
+
+        .result-details {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .detail-row:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+
+        .detail-label {
+            color: var(--text-secondary);
+        }
+
+        .detail-value {
+            font-weight: 600;
+            font-family: monospace;
+        }
+
+        .verification-actions {
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 16px;
+            border-radius: 12px;
+            border: none;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            flex: 1;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: white;
+            border: 2px solid var(--primary);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(123, 115, 247, 0.1);
+        }
+
+        .btn-success {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #3bc46c;
+            transform: translateY(-2px);
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--accent);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transform: translateX(100%);
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .verification-card {
+                padding: 30px 20px;
+            }
+            
+            .verification-steps {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 20px;
+            }
+            
+            .verification-steps::before {
+                display: none;
+            }
+            
+            .verification-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">
+            <i class="fas fa-dragon"></i>
+            <h1>SolHunter</h1>
+        </div>
+
+        <div class="verification-card">
+            <div class="verification-header">
+                <h2>Payment Verification</h2>
+                <p>Verify your transaction to access SolHunter Dashboard</p>
+            </div>
+
+            <div class="verification-steps">
+                <div class="step completed">
+                    <div class="step-number">1</div>
+                    <p>Make Payment</p>
+                </div>
+                <div class="step active">
+                    <div class="step-number">2</div>
+                    <p>Verify TX</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <p>Access</p>
+                </div>
+            </div>
+
+            <div class="verification-form">
+                <div class="form-group">
+                    <label for="transactionId">Transaction ID (Signature)</label>
+                    <input type="text" id="transactionId" placeholder="Enter your transaction ID">
+                </div>
+                <div class="form-group">
+                    <label for="walletAddress">Your Wallet Address (Optional)</label>
+                    <input type="text" id="walletAddress" placeholder="Enter your wallet address for faster verification">
+                </div>
+            </div>
+
+            <div class="verification-result" id="verification-result">
+                <div class="result-header">
+                    <i class="fas fa-check-circle" id="result-icon"></i>
+                    <h3 id="result-title">Verification Successful</h3>
+                </div>
+                <p id="result-message">Your payment has been verified successfully.</p>
+                
+                <div class="result-details">
+                    <div class="detail-row">
+                        <span class="detail-label">Transaction ID:</span>
+                        <span class="detail-value" id="detail-txid">-</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Amount:</span>
+                        <span class="detail-value" id="detail-amount">-</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Currency:</span>
+                        <span class="detail-value" id="detail-currency">-</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Status:</span>
+                        <span class="detail-value" id="detail-status">-</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Block:</span>
+                        <span class="detail-value" id="detail-block">-</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Timestamp:</span>
+                        <span class="detail-value" id="detail-timestamp">-</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="verification-actions">
+                <button class="btn btn-primary" id="verify-btn">
+                    <i class="fas fa-search"></i> Verify Transaction
+                </button>
+                <button class="btn btn-secondary" id="cancel-btn">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+                <button class="btn btn-success" id="access-btn" style="display: none;">
+                    <i class="fas fa-unlock"></i> Access Dashboard
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="notification" id="notification">
+        <i class="fas fa-check-circle"></i>
+        <span id="notification-text">Notification message</span>
+    </div>
+
+    <script>
+        // Simulated blockchain verification service
+        const BlockchainService = {
+            // In a real implementation, this would connect to Solana blockchain
+            verifyTransaction: async (txId, userWallet) => {
+                // Simulate API call delay
+                await new Promise(resolve => setTimeout(resolve, 2000));
+                
+                // Simulate different verification outcomes
+                const random = Math.random();
+                
+                if (random < 0.6) {
+                    // Success case
+                    return {
+                        success: true,
+                        transaction: {
+                            id: txId,
+                            amount: 30,
+                            currency: 'USDT',
+                            status: 'Confirmed',
+                            block: Math.floor(Math.random() * 10000000),
+                            timestamp: new Date().toISOString(),
+                            from: userWallet || 'Czc3...X92k',
+                            to: 'G2t2BUPA4imHLGXodVFdT46w6uuDJYzAMH7L8yEPj8Tg'
+                        },
+                        message: 'Payment verified successfully!'
+                    };
+                } else if (random < 0.8) {
+                    // Transaction not found
+                    return {
+                        success: false,
+                        error: 'Transaction not found',
+                        message: 'The transaction ID could not be found on the blockchain. Please check and try again.'
+                    };
+                } else if (random < 0.9) {
+                    // Wrong amount
+                    return {
+                        success: false,
+                        error: 'Incorrect amount',
+                        message: 'The transaction amount is less than required. Please send the full amount of 30 USDT.'
+                    };
+                } else {
+                    // Wrong recipient
+                    return {
+                        success: false,
+                        error: 'Wrong recipient',
+                        message: 'The transaction was not sent to the correct wallet address.'
+                    };
+                }
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const verifyBtn = document.getElementById('verify-btn');
+            const cancelBtn = document.getElementById('cancel-btn');
+            const accessBtn = document.getElementById('access-btn');
+            const txIdInput = document.getElementById('transactionId');
+            const walletInput = document.getElementById('walletAddress');
+            const resultDiv = document.getElementById('verification-result');
+            const resultIcon = document.getElementById('result-icon');
+            const resultTitle = document.getElementById('result-title');
+            const resultMessage = document.getElementById('result-message');
+            
+            // Set up example transaction ID
+            txIdInput.value = '5Zy7...X92k';
+            
+            verifyBtn.addEventListener('click', async function() {
+                const txId = txIdInput.value.trim();
+                const userWallet = walletInput.value.trim();
+                
+                if (!txId) {
+                    showNotification('Please enter a transaction ID', 'error');
+                    return;
+                }
+                
+                // Show loading state
+                verifyBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Verifying...';
+                verifyBtn.disabled = true;
+                
+                try {
+                    // Call verification service
+                    const result = await BlockchainService.verifyTransaction(txId, userWallet);
+                    
+                    if (result.success) {
+                        // Show success result
+                        resultDiv.className = 'verification-result success';
+                        resultIcon.className = 'fas fa-check-circle';
+                        resultTitle.textContent = 'Verification Successful';
+                        resultMessage.textContent = result.message;
+                        
+                        // Fill in details
+                        document.getElementById('detail-txid').textContent = result.transaction.id;
+                        document.getElementById('detail-amount').textContent = `${result.transaction.amount} ${result.transaction.currency}`;
+                        document.getElementById('detail-currency').textContent = result.transaction.currency;
+                        document.getElementById('detail-status').textContent = result.transaction.status;
+                        document.getElementById('detail-block').textContent = result.transaction.block;
+                        document.getElementById('detail-timestamp').textContent = new Date(result.transaction.timestamp).toLocaleString();
+                        
+                        // Show access button
+                        accessBtn.style.display = 'flex';
+                        verifyBtn.style.display = 'none';
+                        
+                        showNotification('Payment verified successfully!', 'success');
+                    } else {
+                        // Show error result
+                        resultDiv.className = 'verification-result error';
+                        resultIcon.className = 'fas fa-exclamation-circle';
+                        resultTitle.textContent = 'Verification Failed';
+                        resultMessage.textContent = result.message;
+                        
+                        showNotification(result.message, 'error');
+                    }
+                } catch (error) {
+                    // Show error result
+                    resultDiv.className = 'verification-result error';
+                    resultIcon.className = 'fas fa-exclamation-circle';
+                    resultTitle.textContent = 'Verification Error';
+                    resultMessage.textContent = 'An error occurred during verification. Please try again.';
+                    
+                    showNotification('Verification error. Please try again.', 'error');
+                } finally {
+                    // Reset button state
+                    verifyBtn.innerHTML = '<i class="fas fa-search"></i> Verify Transaction';
+                    verifyBtn.disabled = false;
+                }
+            });
+            
+            accessBtn.addEventListener('click', function() {
+                showNotification('Redirecting to dashboard...', 'success');
+                
+                // Redirect to dashboard after delay
+                setTimeout(() => {
+                    window.location.href = 'dashboard.html';
+                }, 1500);
+            });
+            
+            cancelBtn.addEventListener('click', function() {
+                window.location.href = 'index.html';
+            });
+            
+            function showNotification(message, type = 'success') {
+                const notification = document.getElementById('notification');
+                const notificationText = document.getElementById('notification-text');
+                const icon = notification.querySelector('i');
+                
+                notificationText.textContent = message;
+                
+                if (type === 'error') {
+                    notification.style.background = 'var(--error)';
+                    icon.className = 'fas fa-exclamation-circle';
+                } else {
+                    notification.style.background = 'var(--accent)';
+                    icon.className = 'fas fa-check-circle';
+                }
+                
+                notification.classList.add('show');
+                
+                setTimeout(() => {
+                    notification.classList.remove('show');
+                }, 3000);
+            }
+        });
+    </script>
+</body>
+</html>

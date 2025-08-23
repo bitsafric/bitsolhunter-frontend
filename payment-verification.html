@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Verification - SolHunter</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f123b 0%, #1a237e 100%);
+            color: #ecf0f1;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .verification-container {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 3rem;
+            border-radius: 16px;
+            backdrop-filter: blur(10px);
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+        }
+
+        .success-icon {
+            font-size: 4rem;
+            color: #4ade80;
+            margin-bottom: 1rem;
+        }
+
+        h1 {
+            color: #7b73f7;
+            margin-bottom: 1rem;
+        }
+
+        p {
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+
+        .transaction-details {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            text-align: left;
+        }
+
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+
+        .home-button {
+            background: linear-gradient(135deg, #7b73f7, #4a54e1);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+    <div class="verification-container">
+        <div class="success-icon">✓</div>
+        <h1>Payment Successful!</h1>
+        <p>Your transaction has been verified on the Solana blockchain</p>
+        
+        <div class="transaction-details">
+            <div class="detail-item">
+                <span>Amount:</span>
+                <span>2.5 SOL</span>
+            </div>
+            <div class="detail-item">
+                <span>Recipient:</span>
+                <span>Hs3...8fK3</span>
+            </div>
+            <div class="detail-item">
+                <span>Transaction ID:</span>
+                <span>5g7W...3h9s</span>
+            </div>
+            <div class="detail-item">
+                <span>Status:</span>
+                <span style="color: #4ade80;">Confirmed</span>
+            </div>
+        </div>
+
+        <a href="/landing.html" class="home-button">Return to Home</a>
+    </div>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SolHunter - Advanced Solana Trading Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Remove the external CSS reference since we'll use JSX components -->
+</head>
+<body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+    
+    <!-- Wallet Connect Modal -->
+    <div class="modal" id="walletModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Connect Wallet</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="wallet-options">
+                <button class="wallet-option">
+                    <i class="fas fa-wallet"></i>
+                    <span>Phantom</span>
+                </button>
+                <button class="wallet-option">
+                    <i class="fas fa-wallet"></i>
+                    <span>Solflare</span>
+                </button>
+                <button class="wallet-option">
+                    <i class="fas fa-wallet"></i>
+                    <span>Ledger</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,27 @@
+/* Add all the CSS from your original style tag here */
+:root {
+    --primary: #7b73f7;
+    --primary-dark: #4a54e1;
+    --secondary: #0f123b;
+    --accent: #4ade80;
+    --text: #ffffff;
+    --text-secondary: rgba(255, 255, 255, 0.7);
+    --card-bg: rgba(255, 255, 255, 0.1);
+    --container-width: 1200px;
+}
+
+body {
+    background: linear-gradient(135deg, var(--secondary) 0%, #1a237e 100%);
+    color: var(--text);
+    line-height: 1.6;
+    overflow-x: hidden;
+    min-height: 100vh;
+}
+
+.container {
+    max-width: var(--container-width);
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+/* Add all remaining CSS rules from your original style tag */
